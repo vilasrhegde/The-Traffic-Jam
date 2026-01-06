@@ -1,0 +1,109 @@
+
+services:
+  # 1. The Gateway (Nginx) 🚦
+  gateway:
+    image: nginx:latest
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    ports:
+      - "80:80"
+    depends_on:
+      - app_server
+    networks:
+      - traffic-jam-net
+
+  # 2. The Application Servers (Node.js) 📦
+  app_server:
+    build: .
+    # We don't map port 3000 to the host anymore because Nginx handles traffic.
+    # Prometheus can still reach it internally!
+    networks:
+      - traffic-jam-net
+
+  # 3. The Doctor (Prometheus) 🩺
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml # The instruction manual
+      - prometheus_data:/prometheus                       # The database storage
+    ports:
+      - "9090:9090" # Access Prometheus at http://localhost:9090
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=15d'
+      - '--storage.tsdb.retention.size=5GB'
+    networks:
+      - traffic-jam-net
+
+  # 4. The Monitor (Grafana) 📊
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - "3001:3000" # Access Grafana at http://localhost:3001
+    volumes:
+      - grafana_data:/var/lib/grafana # Saves your dashboards
+    networks:
+      - traffic-jam-net
+
+# 5. Persistent Storage Definition 💾
+volumes:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  traffic-jam-net: 
+
+# services:
+#   # Our Node.js application instances
+#   app_server:
+#     build: .
+#     deploy:
+#       replicas: 2  # This creates TWO identical servers automatically!
+#     networks:
+#       - traffic-jam-net
+
+#   # The Gatekeeper (Nginx Load Balancer)
+#   gateway:
+#     image: nginx:latest
+#     volumes:
+#       - ./nginx.conf:/etc/nginx/nginx.conf:ro
+#     ports:
+#       - "8080:80"  # We access the cluster through port 8080
+#     networks:
+#       - traffic-jam-net
+#     depends_on:
+#       - app_server
+
+# networks:
+#   traffic-jam-net:
+
+# prometheus:
+#     image: prom/prometheus
+#     container_name: prometheus
+#     volumes:
+#       - ./prometheus.yml:/etc/prometheus/prometheus.yml
+#       - prometheus_data:/prometheus
+#     command:
+#       - '--config.file=/etc/prometheus/prometheus.yml'
+#       - '--storage.tsdb.path=/prometheus'
+#       - '--storage.tsdb.retention.time=7d'   # Delete data older than 7 days
+#       - '--storage.tsdb.retention.size=2GB' # Never use more than 2GB
+#     networks:
+#       - traffic-jam-net
+
+# grafana:
+#     image: grafana/grafana
+#     container_name: grafana
+#     ports:
+#       - "3001:3000" # Mapping to 3001 since app uses 3000
+#     volumes:
+#       - grafana_data:/var/lib/grafana
+#     networks:
+#       - traffic-jam-net
+
+# volumes:
+#   prometheus_data:
+#   grafana_data:

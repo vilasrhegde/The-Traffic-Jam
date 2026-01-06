@@ -1,0 +1,15 @@
+# Project dependencies (reference for tooling)
+
+# NPM packages (from package.json)
+express==5.2.1
+prom-client==15.1.3
+
+# Runtime / images (not pip packages) - listed for completeness
+# node:18
+# nginx:latest
+# prom/prometheus
+# grafana/grafana
+# grafana/k6
+
+# System prerequisites (install separately):
+# Docker, Docker Compose, Node 18 (optional for local run), k6 (optional)

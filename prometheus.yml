@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 5s # Check every 5 seconds for fast updates
+
+scrape_configs:
+  - job_name: 'nodejs_cluster'
+    static_configs:
+      - targets: ['app_server:3000'] # Docker DNS finds all 5 replicas!
